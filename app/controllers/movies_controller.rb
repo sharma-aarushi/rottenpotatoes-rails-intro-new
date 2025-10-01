@@ -11,11 +11,22 @@ class MoviesController < ApplicationController
 
     if params[:ratings].present?
       @ratings_to_show=params[:ratings].keys
+      session[:ratings]=@ratings_to_show
+    elsif session[:ratings].present?
+      @ratings_to_show=session[:ratings]
     else
       @ratings_to_show=@all_ratings
     end
 
+    if params[:sort_by].present?
+      @sort_by=params[:sort_by]
+      session[:sort_by]=@sort_by
+    elsif session[:sort_by].present?
+      @sort_by=session[:sort_by]
+    end
+
     @movies = Movie.with_ratings(@ratings_to_show)
+    @movies=@movies.order(@sort_by) if @sort_by.present?
   end
 
   def new
